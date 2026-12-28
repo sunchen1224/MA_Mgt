@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>專案維運管理系統</title>
   <style>
     :root {
@@ -10,937 +10,829 @@
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #2563eb;
-      --danger: #dc2626;
       --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px; }
 
+    /* Login */
     .login-wrap {
-      min-height: calc(100vh - 40px);
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 20px;
     }
     .login-card {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px 28px;
+      border-radius: 14px;
+      padding: 32px;
       width: 100%;
       max-width: 380px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
     }
-    .login-card h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
-    .login-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); text-align: center; }
-    .login-error {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      display: none;
-    }
+    .login-card h1 { margin: 0 0 8px; font-size: 22px; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
 
-    header {
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+
+    /* Header */
+    .header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 18px;
     }
-    header h1 { margin: 0; font-size: 22px; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header h1 { margin: 0; font-size: 22px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* KPI */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
-    .kpi {
+    .kpi-card {
       border-radius: 12px;
       padding: 14px 16px;
-      border: 1.5px solid var(--border);
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-      user-select: none;
+      border: 2px solid transparent;
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-    .kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); }
-    .kpi.active { transform: translateY(-1px); }
-    .kpi .label { font-size: 13px; font-weight: 600; }
-    .kpi .value { font-size: 30px; font-weight: 800; margin-top: 6px; line-height: 1.1; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,23,42,0.08); }
+    .kpi-card.active { border-color: #0f172a; }
+    .kpi-label { font-size: 13px; font-weight: 600; opacity: 0.85; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .kpi-all { background: #e2e8f0; color: #0f172a; }
+    .kpi-todo { background: #fef3c7; color: #92400e; }
+    .kpi-doing { background: #dbeafe; color: #1e40af; }
+    .kpi-wait { background: #ede9fe; color: #5b21b6; }
+    .kpi-done { background: #d1fae5; color: #065f46; }
+    .kpi-overdue { background: #fee2e2; color: #991b1b; }
 
-    .kpi-total { background: #eef2ff; border-color: #c7d2fe; }
-    .kpi-total .label { color: #4338ca; }
-    .kpi-total .value { color: #312e81; }
-    .kpi-total.active { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25); }
-
-    .kpi-pending { background: #fffbeb; border-color: #fde68a; }
-    .kpi-pending .label { color: #b45309; }
-    .kpi-pending .value { color: #92400e; }
-    .kpi-pending.active { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25); }
-
-    .kpi-progress { background: #eff6ff; border-color: #bfdbfe; }
-    .kpi-progress .label { color: #1d4ed8; }
-    .kpi-progress .value { color: #1e3a8a; }
-    .kpi-progress.active { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
-
-    .kpi-wait { background: #f5f3ff; border-color: #ddd6fe; }
-    .kpi-wait .label { color: #6d28d9; }
-    .kpi-wait .value { color: #4c1d95; }
-    .kpi-wait.active { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25); }
-
-    .kpi-done { background: #f0fdf4; border-color: #bbf7d0; }
-    .kpi-done .label { color: #15803d; }
-    .kpi-done .value { color: #14532d; }
-    .kpi-done.active { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25); }
-
-    .kpi-overdue { background: #fef2f2; border-color: #fecaca; }
-    .kpi-overdue .label { color: #b91c1c; }
-    .kpi-overdue .value { color: #991b1b; }
-    .kpi-overdue.active { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25); }
-
-    .system-pills {
+    /* Pills */
+    .pills-bar {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
       align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .pill {
-      background: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
       border-radius: 999px;
-      padding: 5px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
       font-size: 13px;
       cursor: pointer;
     }
-    .pill.active { background: var(--primary); color: #fff; }
-    .pill.add-btn {
-      background: #eff6ff;
-      border: 1.5px dashed var(--primary);
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .exp-tag {
+    .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .maint-tag {
       font-size: 11px;
-      font-weight: 700;
       padding: 1px 6px;
       border-radius: 999px;
-      margin-left: 4px;
-      background: #fef3c7;
-      color: #b45309;
-    }
-    .exp-tag.expired { background: #fee2e2; color: #b91c1c; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: var(--card);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    input, select, textarea {
-      font: inherit;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fff;
-      width: 100%;
-    }
-    .toolbar input, .toolbar select { width: auto; }
-    .btn {
-      border: none;
-      border-radius: 6px;
-      padding: 8px 14px;
       font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
-    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .maint-ok { background: #dcfce7; color: #166534; }
+    .maint-soon { background: #fef3c7; color: #92400e; }
+    .maint-expired { background: #fee2e2; color: #991b1b; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) {
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+
+    /* Table */
     .table-wrap {
       background: var(--card);
-      border-radius: 10px;
       border: 1px solid var(--border);
+      border-radius: 12px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
-    th { background: #f8fafc; font-weight: 600; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: #e2e8f0;
+      white-space: nowrap;
     }
-    .badge.s-pending { background: #fef3c7; color: #92400e; }
-    .badge.s-progress { background: #dbeafe; color: #1e40af; }
-    .badge.s-wait { background: #f3e8ff; color: #6b21a8; }
-    .badge.s-done { background: #dcfce7; color: #166534; }
-    .badge.p-high { background: #fee2e2; color: #b91c1c; }
-    .badge.p-mid { background: #fef3c7; color: #b45309; }
-    .badge.p-low { background: #f1f5f9; color: #475569; }
+    .prio-高 { background: #fee2e2; color: #991b1b; }
+    .prio-中 { background: #fef3c7; color: #92400e; }
+    .prio-低 { background: #e0f2fe; color: #075985; }
     .overdue-text { color: #dc2626; font-weight: 700; }
-    .actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      display: none;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 1000;
     }
-    .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff;
+      border-radius: 14px;
       width: 100%;
       max-width: 680px;
-      border-radius: 12px;
-      padding: 20px;
       max-height: 90vh;
       overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.2);
     }
-    .modal h2 { margin: 0 0 14px; font-size: 18px; }
+    .modal-wide { max-width: 820px; }
+    .modal h2 { margin: 0 0 16px; font-size: 18px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .form-group.full { grid-column: 1 / -1; }
-    .sys-setting-card {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .sys-setting-card .sys-title {
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 8px;
-      color: #1e293b;
-    }
-    label { font-size: 13px; font-weight: 600; color: #334155; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .status-toast {
+    .form-full { grid-column: 1 / -1; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+    /* Toast */
+    .toast {
       position: fixed;
-      right: 20px;
       bottom: 20px;
+      right: 20px;
       background: #0f172a;
       color: #fff;
       padding: 10px 16px;
       border-radius: 8px;
-      display: none;
       font-size: 14px;
-      z-index: 200;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      z-index: 2000;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
     }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- 登入畫面 -->
+
+  <!-- Login View -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h1>專案維運管理系統</h1>
-      <p>請輸入系統密碼以檢視與管理工單</p>
-      <div id="loginError" class="login-error"></div>
-      <form onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label for="loginPassword">存取密碼</label>
-          <input id="loginPassword" type="password" placeholder="輸入密碼" autocomplete="current-password" required>
-        </div>
-        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">登入</button>
-      </form>
+      <p>請輸入查詢密碼以登入管理介面</p>
+      <label for="loginPassword">登入密碼</label>
+      <input type="password" id="loginPassword" placeholder="輸入密碼" />
+      <div id="loginError" style="color:#dc2626;font-size:13px;margin-top:8px;"></div>
+      <button id="loginBtn" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:16px;">登入</button>
     </div>
   </div>
 
-  <!-- 主管理介面 -->
+  <!-- Main App View -->
   <div id="appView" class="container hidden">
-    <header>
+    <div class="header">
       <h1>專案維運管理系統</h1>
       <div class="header-actions">
-        <button class="btn btn-secondary" onclick="openSettingsModal()">系統設定</button>
-        <button id="refreshBtn" class="btn btn-secondary" onclick="loadData(true)">重新整理</button>
-        <button class="btn btn-primary" onclick="openTicketModal()">＋ 新增工單</button>
-        <button class="btn btn-danger" onclick="handleLogout()">登出</button>
+        <button id="refreshBtn" class="btn">🔄 重新整理</button>
+        <button id="settingsBtn" class="btn">⚙️ 系統設定</button>
+        <button id="addTicketBtn" class="btn btn-primary">＋ 新增工單</button>
+        <button id="logoutBtn" class="btn">登出</button>
       </div>
-    </header>
-
-    <div class="kpi-grid" id="kpiGrid"></div>
-    <div class="system-pills" id="systemPills"></div>
-
-    <div class="toolbar">
-      <select id="filterSystem" onchange="renderDashboard(); renderTable();">
-        <option value="ALL">全部系統</option>
-      </select>
-      <select id="filterStatus" onchange="renderDashboard(); renderTable();">
-        <option value="ALL">全部狀態</option>
-      </select>
-      <input type="text" id="filterKeyword" placeholder="搜尋工單編號 / 客戶 / 標題 / 紀錄" oninput="renderTable()" style="flex:1;min-width:220px;">
     </div>
 
-    <div class="table-wrap" id="ticketTableWrap">
+    <div id="kpiGrid" class="kpi-grid"></div>
+    <div id="systemPills" class="pills-bar"></div>
+
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="搜尋工單編號、主旨、客戶、說明..." />
+      <select id="customerFilter"><option value="">所有客戶</option></select>
+      <select id="statusFilter"><option value="">所有狀態</option></select>
+      <select id="priorityFilter">
+        <option value="">所有優先級</option>
+        <option value="高">高</option>
+        <option value="中">中</option>
+        <option value="低">低</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>工單編號</th>
+            <th>編號</th>
+            <th>叫修時間</th>
             <th>系統 / 客戶</th>
-            <th>問題標題</th>
+            <th>主旨</th>
             <th>優先級</th>
             <th>狀態</th>
-            <th>預計處理時間</th>
+            <th>到期時間</th>
+            <th>附件</th>
             <th>操作</th>
           </tr>
         </thead>
-        <tbody id="ticketBody">
-          <tr><td colspan="7" style="text-align:center;color:#64748b;">載入中...</td></tr>
-        </tbody>
+        <tbody id="ticketTbody"></tbody>
       </table>
     </div>
   </div>
 
-  <!-- 新增 / 編輯工單 Modal -->
-  <div class="modal-backdrop" id="ticketModal">
+  <!-- Ticket Modal -->
+  <div id="ticketModal" class="modal-backdrop hidden">
     <div class="modal">
       <h2 id="ticketModalTitle">新增工單</h2>
-      <input type="hidden" id="f_ticket_id">
-      <div class="form-grid">
-        <div class="form-group">
-          <label>系統分類</label>
-          <select id="f_system_name" onchange="onTicketSystemChange()"></select>
+      <form id="ticketForm" class="form-grid">
+        <input type="hidden" id="t_id" />
+        <div>
+          <label>叫修時間</label>
+          <input type="datetime-local" id="t_reported_at" />
         </div>
-        <div class="form-group">
-          <label>客戶 / 窗口名稱</label>
-          <input type="text" id="f_customer_name" placeholder="例如：王小明">
+        <div>
+          <label>到期時間</label>
+          <input type="datetime-local" id="t_due" />
         </div>
-        <div class="form-group full">
-          <label>問題標題 *</label>
-          <input type="text" id="f_title" placeholder="簡述問題">
+        <div>
+          <label>系統名稱</label>
+          <select id="t_system"></select>
         </div>
-        <div class="form-group">
+        <div>
+          <label>客戶名稱（可下拉選擇或自行輸入）</label>
+          <input type="text" id="t_customer" list="customerDatalist" placeholder="選擇或輸入客戶名稱" />
+          <datalist id="customerDatalist"></datalist>
+        </div>
+        <div class="form-full">
+          <label>工單主旨 *</label>
+          <input type="text" id="t_title" required />
+        </div>
+        <div>
           <label>優先級</label>
-          <select id="f_priority">
+          <select id="t_priority">
             <option value="高">高</option>
             <option value="中" selected>中</option>
             <option value="低">低</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>工單狀態</label>
-          <select id="f_status"></select>
+        <div>
+          <label>狀態</label>
+          <select id="t_status"></select>
         </div>
-        <div class="form-group full">
-          <label>問題描述</label>
-          <textarea id="f_description" rows="3"></textarea>
+        <div class="form-full">
+          <label>提醒 Email（支援全形／半形逗號或分號）</label>
+          <input type="text" id="t_email" placeholder="留空則使用系統預設收件人" />
         </div>
-        <div class="form-group full">
+        <div class="form-full">
+          <label>問題說明</label>
+          <textarea id="t_desc"></textarea>
+        </div>
+        <div class="form-full">
           <label>處理紀錄</label>
-          <textarea id="f_handling_log" rows="3"></textarea>
+          <textarea id="t_log"></textarea>
         </div>
-        <div class="form-group">
-          <label>預計處理時間</label>
-          <input type="datetime-local" id="f_due_time">
+        <div class="form-full">
+          <label>附件網址（多筆請換行）</label>
+          <textarea id="t_attach" style="min-height:54px;"></textarea>
         </div>
-        <div class="form-group">
-          <label>提醒通知 Email（逗號分隔）</label>
-          <input type="text" id="f_notify_email" placeholder="空白將使用該系統預設收件人">
+        <div class="modal-footer form-full">
+          <button type="button" class="btn" onclick="closeModal('ticketModal')">取消</button>
+          <button type="submit" id="saveTicketBtn" class="btn btn-primary">儲存</button>
         </div>
-        <div class="form-group full">
-          <label>圖片 / 附件連結（Google Drive URL，多筆換行分隔）</label>
-          <textarea id="f_attachment_url" rows="2" placeholder="https://drive.google.com/..."></textarea>
-        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- System Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal modal-wide">
+      <h2>系統設定（收件人、維護起迄日、客戶清單）</h2>
+      <div style="margin-bottom:16px;">
+        <label>客戶名稱清單（支援全形／半形逗號 `,` `，`、頓號 `、`、分號 `;` `；` 或換行分隔）</label>
+        <textarea id="customerOptionsInput" style="min-height:60px;" placeholder="例如：證交所，故宮、臺酒;長庚科大"></textarea>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>系統名稱</th>
+              <th>預設收件人 Email（支援全形／半形分隔）</th>
+              <th>維護開始日</th>
+              <th>維護結束日</th>
+            </tr>
+          </thead>
+          <tbody id="settingsTbody"></tbody>
+        </table>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeModal('ticketModal')">取消</button>
-        <button id="saveTicketBtn" class="btn btn-primary" onclick="saveTicket()">儲存</button>
+        <button type="button" class="btn" onclick="closeModal('settingsModal')">取消</button>
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary">儲存設定</button>
       </div>
     </div>
   </div>
 
-  <!-- 各系統收件人與專案維護起迄日設定 Modal -->
-  <div class="modal-backdrop" id="settingsModal">
+  <!-- Email Modal -->
+  <div id="emailModal" class="modal-backdrop hidden">
     <div class="modal">
-      <h2>系統設定（預設收件人 & 專案維護起迄日）</h2>
-      <p style="font-size:13px;color:#64748b;margin:0 0 14px;">收件人多筆請用逗號分隔。系統會於每日 09:00 檢查維護到期日，距離到期日 <b>30 天（1 個月）內</b>自動寄出提醒信。</p>
-      <div id="settingsList"></div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeModal('settingsModal')">取消</button>
-        <button id="saveSettingsBtn" class="btn btn-primary" onclick="saveSettings()">儲存設定</button>
-      </div>
+      <h2>發送工單郵件</h2>
+      <form id="emailForm" class="form-grid">
+        <input type="hidden" id="e_ticket_id" />
+        <div class="form-full">
+          <label>收件人 Email *（支援全形／半形逗號或分號分隔）</label>
+          <input type="text" id="e_to" required />
+        </div>
+        <div class="form-full">
+          <label>副本 CC（選填）</label>
+          <input type="text" id="e_cc" />
+        </div>
+        <div class="form-full">
+          <label>主旨 *</label>
+          <input type="text" id="e_subject" required />
+        </div>
+        <div class="form-full">
+          <label>內容 *</label>
+          <textarea id="e_body" style="min-height:140px;" required></textarea>
+        </div>
+        <div class="modal-footer form-full">
+          <button type="button" class="btn" onclick="closeModal('emailModal')">取消</button>
+          <button type="submit" id="sendEmailBtn" class="btn btn-primary">寄出</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- 手動寄送 Email 回覆 Modal -->
-  <div class="modal-backdrop" id="emailModal">
-    <div class="modal">
-      <h2>手動寄送 Email 回覆</h2>
-      <input type="hidden" id="e_ticket_id">
-      <div class="form-group">
-        <label>收件人 Email（可動態填寫外部信箱，多筆請用逗號分隔）*</label>
-        <input type="text" id="e_to_email" placeholder="client@example.com">
-      </div>
-      <div class="form-group">
-        <label>副本 CC（選填）</label>
-        <input type="text" id="e_cc_email" placeholder="manager@example.com">
-      </div>
-      <div class="form-group">
-        <label>信件主旨</label>
-        <input type="text" id="e_subject">
-      </div>
-      <div class="form-group">
-        <label>補充說明（系統會自動附上工單最新內容與紀錄）</label>
-        <textarea id="e_message" rows="4" placeholder="您好，此工單目前進度如下..."></textarea>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeModal('emailModal')">取消</button>
-        <button id="sendEmailBtn" class="btn btn-primary" onclick="submitEmail()">確認寄出</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="status-toast" id="toast"></div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    // ★ 請將此處換成你的 Google Apps Script Web App 完整網址（結尾必須是 /exec）
+    // 請填入你的 Apps Script 部署網址（結尾必須是 /exec）
     const API_URL = 'https://script.google.com/macros/s/AKfycbxmjnrZ4H6cjQxR3V7NuVz-tzhfBoIBXSsFYZCwLfRwKSxPEXGaz3cs7z1aLaBislbN/exec';
-    const TOKEN_KEY = 'ops_mgmt_session_token';
 
-    let STATE = {
+    let state = {
+      token: sessionStorage.getItem('MA_TOKEN') || '',
+      tickets: [],
       systems: [],
+      customers: [],
       statuses: [],
       systemRecipients: {},
       systemMaintenance: {},
-      tickets: [],
-      dashboard: {},
-      userEmail: '',
+      activeSystem: '',
+      activeKpi: 'ALL'
     };
-    let toastTimer = null;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.style.display = 'block';
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function escapeHtml(s) {
-      return String(s || '')
-        .replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&':'&','<':'<','>':'>','"':'"',"'":'''
+      }[m]));
     }
 
-    async function callApi(action, extraBody) {
-      const token = sessionStorage.getItem(TOKEN_KEY) || '';
-      const payload = Object.assign({ action: action, token: token }, extraBody || {});
+    function getNowLocalInput() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function splitClientOptions(raw) {
+      return Array.from(new Set(
+        String(raw || '')
+          .split(/[,，、;；\r\n]+/)
+          .map(x => x.replace(/^[\s\u3000]+|[\s\u3000]+$/g, ''))
+          .filter(Boolean)
+      ));
+    }
+
+    async function apiCall(action, extra = {}) {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ action, token: state.token, ...extra })
       });
       const json = await res.json();
-      if (json.unauthorized) {
-        sessionStorage.removeItem(TOKEN_KEY);
-        showLoginView('登入已逾期，請重新登入。');
-        throw new Error(json.message || '未授權');
-      }
-      if (!json.ok) {
-        throw new Error(json.message || '操作失敗');
+      if (!json.ok && json.code === 'UNAUTHORIZED') {
+        logoutLocal();
       }
       return json;
     }
 
-    function showLoginView(errMsg) {
-      document.getElementById('loginView').classList.remove('hidden');
+    function applyBootstrap(data) {
+      state.tickets = data.tickets || [];
+      state.systems = data.systems || [];
+      state.customers = data.customers || [];
+      state.statuses = data.statuses || [];
+      state.systemRecipients = data.systemRecipients || {};
+      state.systemMaintenance = data.systemMaintenance || {};
+      renderAll();
+    }
+
+    function logoutLocal() {
+      state.token = '';
+      sessionStorage.removeItem('MA_TOKEN');
       document.getElementById('appView').classList.add('hidden');
-      const errEl = document.getElementById('loginError');
-      if (errMsg) {
-        errEl.textContent = errMsg;
-        errEl.style.display = 'block';
-      } else {
-        errEl.style.display = 'none';
-      }
+      document.getElementById('loginView').classList.remove('hidden');
     }
 
-    function showAppView() {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
+    function isOverdue(t) {
+      if (!t.due_time || t.status === '已結案') return false;
+      const dt = new Date(t.due_time.replace(' ', 'T'));
+      return !isNaN(dt.getTime()) && dt.getTime() < Date.now();
     }
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const pwd = document.getElementById('loginPassword').value;
-      const btn = document.getElementById('loginBtn');
-      const errEl = document.getElementById('loginError');
-      errEl.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = '驗證中...';
-
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'login', password: pwd }),
-        });
-        const json = await res.json();
-        if (!json.ok) {
-          errEl.textContent = json.message || '登入失敗';
-          errEl.style.display = 'block';
-          return;
-        }
-        sessionStorage.setItem(TOKEN_KEY, json.token);
-        document.getElementById('loginPassword').value = '';
-        STATE = json.data;
-        if (!STATE.systemRecipients) STATE.systemRecipients = {};
-        if (!STATE.systemMaintenance) STATE.systemMaintenance = {};
-        populateSelects();
-        renderDashboard();
-        renderTable();
-        showAppView();
-        showToast('登入成功');
-      } catch (err) {
-        errEl.textContent = '連線失敗，請檢查 API_URL 是否正確（結尾須為 /exec）。';
-        errEl.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '登入';
-      }
+    function getMaintBadge(sys) {
+      const info = state.systemMaintenance[sys];
+      if (!info || !info.maint_end) return '';
+      const end = new Date(info.maint_end + 'T23:59:59');
+      if (isNaN(end.getTime())) return '';
+      const diffDays = Math.ceil((end.getTime() - Date.now()) / 86400000);
+      if (diffDays < 0) return `<span class="maint-tag maint-expired">已到期</span>`;
+      if (diffDays <= 30) return `<span class="maint-tag maint-soon">剩${diffDays}天</span>`;
+      return `<span class="maint-tag maint-ok">剩${diffDays}天</span>`;
     }
 
-    async function handleLogout() {
-      const token = sessionStorage.getItem(TOKEN_KEY);
-      sessionStorage.removeItem(TOKEN_KEY);
-      showLoginView('');
-      if (token) {
-        try {
-          await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'logout', token: token }),
-          });
-        } catch (e) { /* ignore */ }
-      }
-    }
-
-    function statusClass(status) {
-      if (status === '待處理') return 's-pending';
-      if (status === '處理中') return 's-progress';
-      if (status === '待客戶確認') return 's-wait';
-      if (status === '已結案') return 's-done';
-      return '';
-    }
-
-    function priorityClass(priority) {
-      if (priority === '高') return 'p-high';
-      if (priority === '低') return 'p-low';
-      return 'p-mid';
-    }
-
-    function isTicketOverdue(t) {
-      if (!t || t.status === '已結案' || !t.due_time) return false;
-      const normalized = String(t.due_time).trim().replace('T', ' ').replace(/-/g, '/');
-      const due = new Date(normalized);
-      return !isNaN(due.getTime()) && due.getTime() < Date.now();
-    }
-
-    function getMaintDaysLeft(sys) {
-      const info = (STATE.systemMaintenance || {})[sys];
-      if (!info || !info.end) return null;
-      const parts = String(info.end).split('-');
-      if (parts.length !== 3) return null;
-      const endMs = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getTime();
-      const now = new Date();
-      const todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      return Math.round((endMs - todayMs) / 86400000);
-    }
-
-    async function loadData(isManualRefresh) {
-      const btn = document.getElementById('refreshBtn');
-      if (btn) { btn.disabled = true; btn.textContent = '讀取中...'; }
-      try {
-        const res = await callApi('getInitialData', { forceFresh: !!isManualRefresh });
-        STATE = res.data;
-        if (!STATE.systemRecipients) STATE.systemRecipients = {};
-        if (!STATE.systemMaintenance) STATE.systemMaintenance = {};
-        populateSelects();
-        renderDashboard();
-        renderTable();
-        showAppView();
-        if (isManualRefresh) {
-          showToast('已重新整理（共 ' + (STATE.tickets ? STATE.tickets.length : 0) + ' 筆工單）');
-        }
-      } catch (err) {
-        showToast('讀取失敗：' + err.message);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '重新整理'; }
-      }
-    }
-
-    function populateSelects() {
-      const sysFilter = document.getElementById('filterSystem');
-      const curSys = sysFilter.value;
-      sysFilter.innerHTML = '<option value="ALL">全部系統</option>' +
-        STATE.systems.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      sysFilter.value = (curSys === 'ALL' || STATE.systems.indexOf(curSys) !== -1) ? curSys : 'ALL';
-
-      const stFilter = document.getElementById('filterStatus');
-      const curSt = stFilter.value || 'ALL';
-      stFilter.innerHTML =
-        '<option value="ALL">全部狀態</option>' +
-        STATE.statuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') +
-        '<option value="OVERDUE">逾期未結</option>';
-      const validStatuses = ['ALL', 'OVERDUE'].concat(STATE.statuses);
-      stFilter.value = validStatuses.indexOf(curSt) !== -1 ? curSt : 'ALL';
-
-      document.getElementById('f_system_name').innerHTML =
-        STATE.systems.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      document.getElementById('f_status').innerHTML =
-        STATE.statuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-    }
-
-    function openSettingsModal() {
-      const recMap = STATE.systemRecipients || {};
-      const maintMap = STATE.systemMaintenance || {};
-      const container = document.getElementById('settingsList');
-      container.innerHTML = STATE.systems.map((sys, idx) => {
-        const m = maintMap[sys] || {};
-        return `
-          <div class="sys-setting-card" data-system="${escapeHtml(sys)}">
-            <div class="sys-title">${escapeHtml(sys)}</div>
-            <div class="form-group">
-              <label for="rec_${idx}">預設收件人 Email（逗號分隔）</label>
-              <input id="rec_${idx}" class="inp-rec" type="text" value="${escapeHtml(recMap[sys] || '')}" placeholder="a@example.com, b@example.com">
-            </div>
-            <div class="form-grid">
-              <div class="form-group" style="margin-bottom:0;">
-                <label for="ms_${idx}">維護開始日</label>
-                <input id="ms_${idx}" class="inp-start" type="date" value="${escapeHtml(m.start || '')}">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label for="me_${idx}">維護到期日（前 30 天提醒）</label>
-                <input id="me_${idx}" class="inp-end" type="date" value="${escapeHtml(m.end || '')}">
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    async function saveSettings() {
-      const btn = document.getElementById('saveSettingsBtn');
-      btn.disabled = true;
-      btn.textContent = '儲存中...';
-
-      const recipients = {};
-      const maintenance = {};
-      document.querySelectorAll('#settingsList .sys-setting-card').forEach(card => {
-        const sys = card.getAttribute('data-system');
-        recipients[sys] = card.querySelector('.inp-rec').value.trim();
-        maintenance[sys] = {
-          start: card.querySelector('.inp-start').value,
-          end: card.querySelector('.inp-end').value,
-        };
-      });
-
-      try {
-        const res = await callApi('saveSystemSettings', { recipients: recipients, maintenance: maintenance });
-        STATE.systemRecipients = res.systemRecipients || recipients;
-        STATE.systemMaintenance = res.systemMaintenance || maintenance;
-        closeModal('settingsModal');
-        renderDashboard();
-        showToast(res.message);
-      } catch (err) {
-        alert('儲存失敗：' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '儲存設定';
-      }
-    }
-
-    function onTicketSystemChange() {
-      if (document.getElementById('f_ticket_id').value) return;
-      const sys = document.getElementById('f_system_name').value;
-      const map = STATE.systemRecipients || {};
-      document.getElementById('f_notify_email').value = map[sys] || STATE.userEmail || '';
-    }
-
-    function clickKpi(statusKey) {
-      document.getElementById('filterSystem').value = 'ALL';
-      document.getElementById('filterKeyword').value = '';
-      document.getElementById('filterStatus').value = statusKey;
-      renderDashboard();
+    function renderAll() {
+      renderDropdowns();
+      renderKpis();
+      renderSystemPills();
       renderTable();
-      const wrap = document.getElementById('ticketTableWrap');
-      if (wrap && wrap.scrollIntoView) {
-        wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
     }
 
-    function renderDashboard() {
-      const d = STATE.dashboard;
-      const curSt = document.getElementById('filterStatus').value || 'ALL';
-      const curSys = document.getElementById('filterSystem').value || 'ALL';
+    function renderDropdowns() {
+      const cf = document.getElementById('customerFilter');
+      const prevC = cf.value;
+      cf.innerHTML = '<option value="">所有客戶</option>' +
+        state.customers.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      cf.value = prevC;
 
-      const kpis = [
-        { key: 'ALL', label: '總工單', value: d.total || 0, cls: 'kpi-total' },
-        { key: '待處理', label: '待處理', value: (d.byStatus && d.byStatus['待處理']) || 0, cls: 'kpi-pending' },
-        { key: '處理中', label: '處理中', value: (d.byStatus && d.byStatus['處理中']) || 0, cls: 'kpi-progress' },
-        { key: '待客戶確認', label: '待客戶確認', value: (d.byStatus && d.byStatus['待客戶確認']) || 0, cls: 'kpi-wait' },
-        { key: '已結案', label: '已結案', value: (d.byStatus && d.byStatus['已結案']) || 0, cls: 'kpi-done' },
-        { key: 'OVERDUE', label: '逾期未結', value: d.overdue || 0, cls: 'kpi-overdue' },
+      const sf = document.getElementById('statusFilter');
+      const prevS = sf.value;
+      sf.innerHTML = '<option value="">所有狀態</option>' +
+        state.statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      sf.value = prevS;
+
+      document.getElementById('t_system').innerHTML =
+        state.systems.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      document.getElementById('t_status').innerHTML =
+        state.statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      document.getElementById('customerDatalist').innerHTML =
+        state.customers.map(c => `<option value="${esc(c)}"></option>`).join('');
+    }
+
+    function renderKpis() {
+      const counts = { ALL: state.tickets.length, '待處理': 0, '處理中': 0, '待客戶確認': 0, '已結案': 0, OVERDUE: 0 };
+      state.tickets.forEach(t => {
+        if (counts[t.status] !== undefined) counts[t.status]++;
+        if (isOverdue(t)) counts.OVERDUE++;
+      });
+      const cards = [
+        ['ALL', '全部工單', counts.ALL, 'kpi-all'],
+        ['待處理', '待處理', counts['待處理'], 'kpi-todo'],
+        ['處理中', '處理中', counts['處理中'], 'kpi-doing'],
+        ['待客戶確認', '待客戶確認', counts['待客戶確認'], 'kpi-wait'],
+        ['已結案', '已結案', counts['已結案'], 'kpi-done'],
+        ['OVERDUE', '已逾期', counts.OVERDUE, 'kpi-overdue']
       ];
-
-      document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
-        const isActive = (curSys === 'ALL' && curSt === k.key);
-        return `
-          <div class="kpi ${k.cls} ${isActive ? 'active' : ''}" onclick="clickKpi('${escapeHtml(k.key)}')" title="點擊篩選「${escapeHtml(k.label)}」">
-            <div class="label">${escapeHtml(k.label)}</div>
-            <div class="value">${k.value}</div>
-          </div>
-        `;
-      }).join('');
-
-      const pills = [`<span class="pill ${curSys === 'ALL' ? 'active' : ''}" onclick="setSystemFilter('ALL')">全部 (${d.total || 0})</span>`];
-      STATE.systems.forEach(s => {
-        const count = (d.bySystem && d.bySystem[s]) || 0;
-        const daysLeft = getMaintDaysLeft(s);
-        let expHtml = '';
-        if (daysLeft !== null && daysLeft < 0) {
-          expHtml = `<span class="exp-tag expired">已到期</span>`;
-        } else if (daysLeft !== null && daysLeft <= 30) {
-          expHtml = `<span class="exp-tag">剩${daysLeft}天</span>`;
-        }
-        pills.push(`<span class="pill ${curSys === s ? 'active' : ''}" onclick="setSystemFilter('${escapeHtml(s)}')">${escapeHtml(s)} (${count})${expHtml}</span>`);
-      });
-      pills.push(`<span class="pill add-btn" onclick="promptAddSystem()">＋ 新增系統</span>`);
-      document.getElementById('systemPills').innerHTML = pills.join('');
+      document.getElementById('kpiGrid').innerHTML = cards.map(([key, label, val, cls]) =>
+        `<div class="kpi-card ${cls} ${state.activeKpi === key ? 'active' : ''}" onclick="setKpi('${key}')">
+          <div class="kpi-label">${label}</div>
+          <div class="kpi-value">${val}</div>
+        </div>`
+      ).join('');
     }
 
-    async function promptAddSystem() {
-      const name = prompt('請輸入要新增的系統名稱：');
-      if (!name || !name.trim()) return;
-      showToast('正在新增系統...');
-      try {
-        const res = await callApi('addSystemOption', { name: name.trim() });
-        STATE.systems = res.systems;
-        if (res.systemRecipients) STATE.systemRecipients = res.systemRecipients;
-        if (res.systemMaintenance) STATE.systemMaintenance = res.systemMaintenance;
-        populateSelects();
-        renderDashboard();
-        showToast(res.message);
-      } catch (err) {
-        alert('新增失敗：' + err.message);
-      }
+    function renderSystemPills() {
+      const html = [
+        `<span class="pill ${state.activeSystem === '' ? 'active' : ''}" onclick="setSystem('')">全部系統</span>`,
+        ...state.systems.map(sys =>
+          `<span class="pill ${state.activeSystem === sys ? 'active' : ''}" onclick="setSystem('${esc(sys)}')">${esc(sys)} ${getMaintBadge(sys)}</span>`
+        ),
+        `<button class="btn btn-sm" onclick="promptAddSystem()">＋ 新增系統</button>`,
+        `<button class="btn btn-sm" onclick="promptAddCustomer()">＋ 新增客戶</button>`
+      ].join('');
+      document.getElementById('systemPills').innerHTML = html;
     }
 
-    function setSystemFilter(sys) {
-      document.getElementById('filterSystem').value = sys;
-      renderDashboard();
-      renderTable();
-    }
+    function setKpi(k) { state.activeKpi = k; renderKpis(); renderTable(); }
+    function setSystem(s) { state.activeSystem = s; renderSystemPills(); renderTable(); }
 
     function renderTable() {
-      const sys = document.getElementById('filterSystem').value;
-      const st = document.getElementById('filterStatus').value;
-      const kw = document.getElementById('filterKeyword').value.toLowerCase().trim();
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cust = document.getElementById('customerFilter').value;
+      const st = document.getElementById('statusFilter').value;
+      const pr = document.getElementById('priorityFilter').value;
 
-      const filtered = STATE.tickets.filter(t => {
-        if (sys !== 'ALL' && t.system_name !== sys) return false;
-        if (st === 'OVERDUE') {
-          if (!isTicketOverdue(t)) return false;
-        } else if (st !== 'ALL' && t.status !== st) {
-          return false;
-        }
+      const list = state.tickets.filter(t => {
+        if (state.activeSystem && t.system_name !== state.activeSystem) return false;
+        if (state.activeKpi === 'OVERDUE' && !isOverdue(t)) return false;
+        if (state.activeKpi !== 'ALL' && state.activeKpi !== 'OVERDUE' && t.status !== state.activeKpi) return false;
+        if (cust && t.customer_name !== cust) return false;
+        if (st && t.status !== st) return false;
+        if (pr && t.priority !== pr) return false;
         if (kw) {
-          const hay = [t.ticket_id, t.system_name, t.customer_name, t.title, t.description, t.handling_log].join(' ').toLowerCase();
-          if (hay.indexOf(kw) === -1) return false;
+          const hay = (t.ticket_id + ' ' + t.system_name + ' ' + t.customer_name + ' ' + t.title + ' ' + t.description + ' ' + t.handling_log).toLowerCase();
+          if (!hay.includes(kw)) return false;
         }
         return true;
       });
 
-      const tbody = document.getElementById('ticketBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">沒有符合條件的工單</td></tr>';
+      const tbody = document.getElementById('ticketTbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">查無符合條件的工單</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered.map(t => {
-        const overdue = isTicketOverdue(t);
-        return `
-        <tr>
-          <td><b>${escapeHtml(t.ticket_id)}</b></td>
-          <td>${escapeHtml(t.system_name)}<br><span style="font-size:12px;color:#64748b;">${escapeHtml(t.customer_name || '-')}</span></td>
-          <td>${escapeHtml(t.title)}</td>
-          <td><span class="badge ${priorityClass(t.priority)}">${escapeHtml(t.priority)}</span></td>
-          <td><span class="badge ${statusClass(t.status)}">${escapeHtml(t.status)}</span></td>
-          <td class="${overdue ? 'overdue-text' : ''}">${escapeHtml(t.due_time || '-')}${overdue ? ' (逾期)' : ''}</td>
-          <td>
-            <div class="actions">
-              <button class="btn btn-secondary btn-sm" onclick="editTicket('${escapeHtml(t.ticket_id)}')">編輯</button>
-              <button class="btn btn-primary btn-sm" onclick="openEmailModal('${escapeHtml(t.ticket_id)}')">寄信</button>
-              <button class="btn btn-danger btn-sm" onclick="removeTicket('${escapeHtml(t.ticket_id)}')">刪除</button>
-            </div>
+      tbody.innerHTML = list.map(t => {
+        const urls = String(t.attachment_url || '').split(/\r?\n/).map(u => u.trim()).filter(Boolean);
+        const attachHtml = urls.map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener">附件${idx+1}</a>`).join('<br>');
+        const overdue = isOverdue(t);
+        return `<tr>
+          <td style="white-space:nowrap;font-weight:600;">${esc(t.ticket_id)}</td>
+          <td style="white-space:nowrap;">${esc(t.reported_at || '-')}</td>
+          <td><strong>${esc(t.system_name)}</strong><br><span style="color:#64748b;font-size:12px;">${esc(t.customer_name || '-')}</span></td>
+          <td>${esc(t.title)}</td>
+          <td><span class="badge prio-${esc(t.priority)}">${esc(t.priority)}</span></td>
+          <td>${esc(t.status)}</td>
+          <td class="${overdue ? 'overdue-text' : ''}" style="white-space:nowrap;">${esc(t.due_time || '-')}${overdue ? '<br>⚠️ 已逾期' : ''}</td>
+          <td>${attachHtml || '-'}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="editTicket('${esc(t.ticket_id)}')">編輯</button>
+            <button class="btn btn-sm" onclick="openEmailModal('${esc(t.ticket_id)}')">寄信</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTicket('${esc(t.ticket_id)}')">刪除</button>
           </td>
-        </tr>
-      `;
+        </tr>`;
       }).join('');
     }
 
-    function openTicketModal() {
-      const defaultSys = STATE.systems[0] || '證交所';
+    async function promptAddSystem() {
+      const name = prompt('請輸入新系統名稱：');
+      if (!name || !name.trim()) return;
+      const res = await apiCall('addSystem', { name: name.trim() });
+      if (res.ok) { applyBootstrap(res.data); showToast('已新增系統：' + name.trim()); }
+      else showToast('⚠️ ' + res.error);
+    }
+
+    async function promptAddCustomer() {
+      const name = prompt('請輸入新客戶名稱：');
+      if (!name || !name.trim()) return;
+      const res = await apiCall('addCustomer', { name: name.trim() });
+      if (res.ok) { applyBootstrap(res.data); showToast('已新增客戶：' + name.trim()); }
+      else showToast('⚠️ ' + res.error);
+    }
+
+    function openCreateModal() {
       document.getElementById('ticketModalTitle').textContent = '新增工單';
-      document.getElementById('f_ticket_id').value = '';
-      document.getElementById('f_system_name').value = defaultSys;
-      document.getElementById('f_customer_name').value = '';
-      document.getElementById('f_title').value = '';
-      document.getElementById('f_priority').value = '中';
-      document.getElementById('f_status').value = STATE.statuses[0] || '待處理';
-      document.getElementById('f_description').value = '';
-      document.getElementById('f_handling_log').value = '';
-      document.getElementById('f_due_time').value = '';
-      document.getElementById('f_notify_email').value = (STATE.systemRecipients && STATE.systemRecipients[defaultSys]) || STATE.userEmail || '';
-      document.getElementById('f_attachment_url').value = '';
-      document.getElementById('ticketModal').classList.add('open');
+      document.getElementById('ticketForm').reset();
+      document.getElementById('t_id').value = '';
+      document.getElementById('t_reported_at').value = getNowLocalInput();
+      if (state.activeSystem) document.getElementById('t_system').value = state.activeSystem;
+      openModal('ticketModal');
     }
 
     function editTicket(id) {
-      const t = STATE.tickets.find(x => x.ticket_id === id);
+      const t = state.tickets.find(x => x.ticket_id === id);
       if (!t) return;
-      document.getElementById('ticketModalTitle').textContent = '編輯工單 ' + t.ticket_id;
-      document.getElementById('f_ticket_id').value = t.ticket_id;
-      document.getElementById('f_system_name').value = t.system_name;
-      document.getElementById('f_customer_name').value = t.customer_name;
-      document.getElementById('f_title').value = t.title;
-      document.getElementById('f_priority').value = t.priority;
-      document.getElementById('f_status').value = t.status;
-      document.getElementById('f_description').value = t.description;
-      document.getElementById('f_handling_log').value = t.handling_log;
-      document.getElementById('f_due_time').value = (t.due_time || '').replace(' ', 'T');
-      document.getElementById('f_notify_email').value = t.notify_email || '';
-      document.getElementById('f_attachment_url').value = t.attachment_url || '';
-      document.getElementById('ticketModal').classList.add('open');
+      document.getElementById('ticketModalTitle').textContent = '編輯工單 ' + id;
+      document.getElementById('t_id').value = t.ticket_id;
+      document.getElementById('t_reported_at').value = t.reported_at ? t.reported_at.replace(' ', 'T').slice(0, 16) : '';
+      document.getElementById('t_system').value = t.system_name;
+      document.getElementById('t_customer').value = t.customer_name || '';
+      document.getElementById('t_title').value = t.title || '';
+      document.getElementById('t_priority').value = t.priority || '中';
+      document.getElementById('t_status').value = t.status || '';
+      document.getElementById('t_due').value = t.due_time ? t.due_time.replace(' ', 'T').slice(0, 16) : '';
+      document.getElementById('t_email').value = t.notify_email || '';
+      document.getElementById('t_desc').value = t.description || '';
+      document.getElementById('t_log').value = t.handling_log || '';
+      document.getElementById('t_attach').value = t.attachment_url || '';
+      openModal('ticketModal');
     }
 
-    async function saveTicket() {
-      const title = document.getElementById('f_title').value.trim();
-      if (!title) { alert('請填寫問題標題'); return; }
-
-      const saveBtn = document.getElementById('saveTicketBtn');
-      saveBtn.disabled = true;
-      saveBtn.textContent = '儲存中...';
-
-      const payload = {
-        ticket_id: document.getElementById('f_ticket_id').value,
-        system_name: document.getElementById('f_system_name').value,
-        customer_name: document.getElementById('f_customer_name').value.trim(),
-        title: title,
-        priority: document.getElementById('f_priority').value,
-        status: document.getElementById('f_status').value,
-        description: document.getElementById('f_description').value.trim(),
-        handling_log: document.getElementById('f_handling_log').value.trim(),
-        due_time: document.getElementById('f_due_time').value,
-        notify_email: document.getElementById('f_notify_email').value.trim(),
-        attachment_url: document.getElementById('f_attachment_url').value.trim(),
-      };
-
-      const action = payload.ticket_id ? 'updateTicket' : 'createTicket';
-      try {
-        const res = await callApi(action, { payload: payload });
-        closeModal('ticketModal');
-        STATE.tickets = res.tickets;
-        STATE.dashboard = res.dashboard;
-        renderDashboard();
-        renderTable();
-        showToast(res.message);
-      } catch (err) {
-        alert('儲存失敗：' + err.message);
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = '儲存';
-      }
-    }
-
-    async function removeTicket(id) {
+    async function deleteTicket(id) {
       if (!confirm('確定要刪除工單 ' + id + ' 嗎？')) return;
-      showToast('刪除中...');
-      try {
-        const res = await callApi('deleteTicket', { ticket_id: id });
-        STATE.tickets = res.tickets;
-        STATE.dashboard = res.dashboard;
-        renderDashboard();
-        renderTable();
-        showToast(res.message);
-      } catch (err) {
-        alert('刪除失敗：' + err.message);
-      }
+      const res = await apiCall('deleteTicket', { ticket_id: id });
+      if (res.ok) { applyBootstrap(res.data); showToast('已刪除工單 ' + id); }
+      else showToast('⚠️ ' + res.error);
     }
 
     function openEmailModal(id) {
-      const t = STATE.tickets.find(x => x.ticket_id === id);
+      const t = state.tickets.find(x => x.ticket_id === id);
       if (!t) return;
-      document.getElementById('e_ticket_id').value = t.ticket_id;
-      document.getElementById('e_to_email').value = '';
-      document.getElementById('e_cc_email').value = '';
-      document.getElementById('e_subject').value = `[${t.system_name}] 工單回覆 ${t.ticket_id} - ${t.title}`;
-      document.getElementById('e_message').value = '';
-      document.getElementById('emailModal').classList.add('open');
+      document.getElementById('e_ticket_id').value = id;
+      document.getElementById('e_to').value = t.notify_email || state.systemRecipients[t.system_name] || '';
+      document.getElementById('e_cc').value = '';
+      document.getElementById('e_subject').value = `[工單通知] ${t.ticket_id} - ${t.title}`;
+      document.getElementById('e_body').value =
+        `您好，\n\n以下為工單資訊：\n` +
+        `工單編號：${t.ticket_id}\n` +
+        `叫修時間：${t.reported_at || '-'}\n` +
+        `系統名稱：${t.system_name}\n` +
+        `客戶名稱：${t.customer_name || '-'}\n` +
+        `狀態：${t.status}\n` +
+        `優先級：${t.priority}\n` +
+        `到期時間：${t.due_time || '-'}\n\n` +
+        `說明：\n${t.description || ''}\n\n處理紀錄：\n${t.handling_log || ''}`;
+      openModal('emailModal');
     }
 
-    async function submitEmail() {
-      const to = document.getElementById('e_to_email').value.trim();
-      if (!to) { alert('請填寫外部收件人 Email'); return; }
-      const sendBtn = document.getElementById('sendEmailBtn');
-      sendBtn.disabled = true;
-      sendBtn.textContent = '寄送中...';
+    function openSettingsModal() {
+      document.getElementById('customerOptionsInput').value = state.customers.join(', ');
+      document.getElementById('settingsTbody').innerHTML = state.systems.map(sys => {
+        const rec = state.systemRecipients[sys] || '';
+        const m = state.systemMaintenance[sys] || {};
+        return `<tr data-sys="${esc(sys)}">
+          <td style="font-weight:600;white-space:nowrap;">${esc(sys)}</td>
+          <td><input type="text" class="s-rec" value="${esc(rec)}" placeholder="a@x.com，b@x.com" /></td>
+          <td><input type="date" class="s-start" value="${esc(m.maint_start || '')}" /></td>
+          <td><input type="date" class="s-end" value="${esc(m.maint_end || '')}" /></td>
+        </tr>`;
+      }).join('');
+      openModal('settingsModal');
+    }
 
-      const req = {
-        ticket_id: document.getElementById('e_ticket_id').value,
-        to_email: to,
-        cc_email: document.getElementById('e_cc_email').value.trim(),
-        subject: document.getElementById('e_subject').value.trim(),
-        message: document.getElementById('e_message').value.trim(),
-      };
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('loginBtn');
+      const pw = document.getElementById('loginPassword').value;
+      btn.disabled = true; btn.textContent = '驗證中...';
+      document.getElementById('loginError').textContent = '';
       try {
-        const res = await callApi('sendManualTicketEmail', { payload: req });
-        closeModal('emailModal');
-        showToast(res.message);
-      } catch (err) {
-        alert('寄送失敗：' + err.message);
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', password: pw })
+        });
+        const json = await res.json();
+        if (json.ok) {
+          state.token = json.token;
+          sessionStorage.setItem('MA_TOKEN', json.token);
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+          applyBootstrap(json.data);
+        } else {
+          document.getElementById('loginError').textContent = json.error || '登入失敗';
+        }
+      } catch (e) {
+        document.getElementById('loginError').textContent = '連線失敗，請確認 API_URL 是否正確且結尾為 /exec';
       } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = '確認寄出';
-      }
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      if (sessionStorage.getItem(TOKEN_KEY)) {
-        loadData(false);
-      } else {
-        showLoginView('');
+        btn.disabled = false; btn.textContent = '登入';
       }
     });
+
+    document.getElementById('loginPassword').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true; btn.textContent = '載入中...';
+      const res = await apiCall('getBootstrap');
+      if (res.ok) { applyBootstrap(res.data); showToast('資料已更新'); }
+      else showToast('⚠️ ' + res.error);
+      btn.disabled = false; btn.textContent = '🔄 重新整理';
+    });
+
+    document.getElementById('addTicketBtn').addEventListener('click', openCreateModal);
+    document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await apiCall('logout');
+      logoutLocal();
+    });
+
+    ['searchInput', 'customerFilter', 'statusFilter', 'priorityFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTable);
+      document.getElementById(id).addEventListener('change', renderTable);
+    });
+
+    document.getElementById('ticketForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('saveTicketBtn');
+      btn.disabled = true;
+      const id = document.getElementById('t_id').value;
+      const payload = {
+        ticket_id: id,
+        reported_at: document.getElementById('t_reported_at').value.replace('T', ' '),
+        system_name: document.getElementById('t_system').value,
+        customer_name: document.getElementById('t_customer').value,
+        title: document.getElementById('t_title').value,
+        priority: document.getElementById('t_priority').value,
+        status: document.getElementById('t_status').value,
+        due_time: document.getElementById('t_due').value.replace('T', ' '),
+        notify_email: document.getElementById('t_email').value,
+        description: document.getElementById('t_desc').value,
+        handling_log: document.getElementById('t_log').value,
+        attachment_url: document.getElementById('t_attach').value
+      };
+      const res = await apiCall(id ? 'updateTicket' : 'createTicket', { payload });
+      btn.disabled = false;
+      if (res.ok) {
+        closeModal('ticketModal');
+        applyBootstrap(res.data);
+        showToast(id ? '已更新工單' : '已新增工單');
+      } else showToast('⚠️ ' + res.error);
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      const rows = Array.from(document.querySelectorAll('#settingsTbody tr'));
+      const items = rows.map(tr => ({
+        system_name: tr.getAttribute('data-sys'),
+        recipient_emails: tr.querySelector('.s-rec').value,
+        maint_start: tr.querySelector('.s-start').value,
+        maint_end: tr.querySelector('.s-end').value
+      }));
+      const custRaw = splitClientOptions(document.getElementById('customerOptionsInput').value).join(',');
+      const res = await apiCall('saveSystemSettings', {
+        payload: { items, customer_options_raw: custRaw }
+      });
+      btn.disabled = false;
+      if (res.ok) {
+        closeModal('settingsModal');
+        applyBootstrap(res.data);
+        showToast('已儲存系統設定與客戶清單');
+      } else showToast('⚠️ ' + res.error);
+    });
+
+    document.getElementById('emailForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('sendEmailBtn');
+      btn.disabled = true;
+      const payload = {
+        ticket_id: document.getElementById('e_ticket_id').value,
+        to: document.getElementById('e_to').value,
+        cc: document.getElementById('e_cc').value,
+        subject: document.getElementById('e_subject').value,
+        body: document.getElementById('e_body').value
+      };
+      const res = await apiCall('sendManualEmail', { payload });
+      btn.disabled = false;
+      if (res.ok) {
+        closeModal('emailModal');
+        showToast('郵件已寄出至：' + res.sentTo);
+      } else showToast('⚠️ ' + res.error);
+    });
+
+    (async function init() {
+      if (!state.token) return;
+      const res = await apiCall('getBootstrap');
+      if (res.ok) {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        applyBootstrap(res.data);
+      }
+    })();
   </script>
 </body>
 </html>
