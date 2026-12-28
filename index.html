@@ -24,7 +24,6 @@
     }
     .container { max-width: 1200px; margin: 0 auto; }
 
-    /* 登入畫面 */
     .login-wrap {
       min-height: calc(100vh - 40px);
       display: flex;
@@ -77,10 +76,7 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
       user-select: none;
     }
-    .kpi:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
-    }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); }
     .kpi.active { transform: translateY(-1px); }
     .kpi .label { font-size: 13px; font-weight: 600; }
     .kpi .value { font-size: 30px; font-weight: 800; margin-top: 6px; line-height: 1.1; }
@@ -136,6 +132,16 @@
       color: var(--primary);
       font-weight: 700;
     }
+    .exp-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .exp-tag.expired { background: #fee2e2; color: #b91c1c; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -208,7 +214,7 @@
     .modal {
       background: #fff;
       width: 100%;
-      max-width: 600px;
+      max-width: 680px;
       border-radius: 12px;
       padding: 20px;
       max-height: 90vh;
@@ -218,6 +224,19 @@
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .form-group.full { grid-column: 1 / -1; }
+    .sys-setting-card {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .sys-setting-card .sys-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
     label { font-size: 13px; font-weight: 600; color: #334155; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .status-toast {
@@ -258,6 +277,7 @@
     <header>
       <h1>專案維運管理系統</h1>
       <div class="header-actions">
+        <button class="btn btn-secondary" onclick="openSettingsModal()">系統設定</button>
         <button id="refreshBtn" class="btn btn-secondary" onclick="loadData(true)">重新整理</button>
         <button class="btn btn-primary" onclick="openTicketModal()">＋ 新增工單</button>
         <button class="btn btn-danger" onclick="handleLogout()">登出</button>
@@ -305,7 +325,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label>系統分類</label>
-          <select id="f_system_name"></select>
+          <select id="f_system_name" onchange="onTicketSystemChange()"></select>
         </div>
         <div class="form-group">
           <label>客戶 / 窗口名稱</label>
@@ -341,7 +361,7 @@
         </div>
         <div class="form-group">
           <label>提醒通知 Email（逗號分隔）</label>
-          <input type="text" id="f_notify_email" placeholder="owner@example.com">
+          <input type="text" id="f_notify_email" placeholder="空白將使用該系統預設收件人">
         </div>
         <div class="form-group full">
           <label>圖片 / 附件連結（Google Drive URL，多筆換行分隔）</label>
@@ -351,6 +371,19 @@
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModal('ticketModal')">取消</button>
         <button id="saveTicketBtn" class="btn btn-primary" onclick="saveTicket()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 各系統收件人與專案維護起迄日設定 Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>系統設定（預設收件人 & 專案維護起迄日）</h2>
+      <p style="font-size:13px;color:#64748b;margin:0 0 14px;">收件人多筆請用逗號分隔。系統會於每日 09:00 檢查維護到期日，距離到期日 <b>30 天（1 個月）內</b>自動寄出提醒信。</p>
+      <div id="settingsList"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('settingsModal')">取消</button>
+        <button id="saveSettingsBtn" class="btn btn-primary" onclick="saveSettings()">儲存設定</button>
       </div>
     </div>
   </div>
@@ -390,7 +423,15 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxmjnrZ4H6cjQxR3V7NuVz-tzhfBoIBXSsFYZCwLfRwKSxPEXGaz3cs7z1aLaBislbN/exec';
     const TOKEN_KEY = 'ops_mgmt_session_token';
 
-    let STATE = { systems: [], statuses: [], tickets: [], dashboard: {}, userEmail: '' };
+    let STATE = {
+      systems: [],
+      statuses: [],
+      systemRecipients: {},
+      systemMaintenance: {},
+      tickets: [],
+      dashboard: {},
+      userEmail: '',
+    };
     let toastTimer = null;
 
     function showToast(msg) {
@@ -467,6 +508,8 @@
         sessionStorage.setItem(TOKEN_KEY, json.token);
         document.getElementById('loginPassword').value = '';
         STATE = json.data;
+        if (!STATE.systemRecipients) STATE.systemRecipients = {};
+        if (!STATE.systemMaintenance) STATE.systemMaintenance = {};
         populateSelects();
         renderDashboard();
         renderTable();
@@ -517,12 +560,25 @@
       return !isNaN(due.getTime()) && due.getTime() < Date.now();
     }
 
+    function getMaintDaysLeft(sys) {
+      const info = (STATE.systemMaintenance || {})[sys];
+      if (!info || !info.end) return null;
+      const parts = String(info.end).split('-');
+      if (parts.length !== 3) return null;
+      const endMs = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getTime();
+      const now = new Date();
+      const todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return Math.round((endMs - todayMs) / 86400000);
+    }
+
     async function loadData(isManualRefresh) {
       const btn = document.getElementById('refreshBtn');
       if (btn) { btn.disabled = true; btn.textContent = '讀取中...'; }
       try {
         const res = await callApi('getInitialData', { forceFresh: !!isManualRefresh });
         STATE = res.data;
+        if (!STATE.systemRecipients) STATE.systemRecipients = {};
+        if (!STATE.systemMaintenance) STATE.systemMaintenance = {};
         populateSelects();
         renderDashboard();
         renderTable();
@@ -557,6 +613,73 @@
         STATE.systems.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       document.getElementById('f_status').innerHTML =
         STATE.statuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    }
+
+    function openSettingsModal() {
+      const recMap = STATE.systemRecipients || {};
+      const maintMap = STATE.systemMaintenance || {};
+      const container = document.getElementById('settingsList');
+      container.innerHTML = STATE.systems.map((sys, idx) => {
+        const m = maintMap[sys] || {};
+        return `
+          <div class="sys-setting-card" data-system="${escapeHtml(sys)}">
+            <div class="sys-title">${escapeHtml(sys)}</div>
+            <div class="form-group">
+              <label for="rec_${idx}">預設收件人 Email（逗號分隔）</label>
+              <input id="rec_${idx}" class="inp-rec" type="text" value="${escapeHtml(recMap[sys] || '')}" placeholder="a@example.com, b@example.com">
+            </div>
+            <div class="form-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="ms_${idx}">維護開始日</label>
+                <input id="ms_${idx}" class="inp-start" type="date" value="${escapeHtml(m.start || '')}">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="me_${idx}">維護到期日（前 30 天提醒）</label>
+                <input id="me_${idx}" class="inp-end" type="date" value="${escapeHtml(m.end || '')}">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    async function saveSettings() {
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
+
+      const recipients = {};
+      const maintenance = {};
+      document.querySelectorAll('#settingsList .sys-setting-card').forEach(card => {
+        const sys = card.getAttribute('data-system');
+        recipients[sys] = card.querySelector('.inp-rec').value.trim();
+        maintenance[sys] = {
+          start: card.querySelector('.inp-start').value,
+          end: card.querySelector('.inp-end').value,
+        };
+      });
+
+      try {
+        const res = await callApi('saveSystemSettings', { recipients: recipients, maintenance: maintenance });
+        STATE.systemRecipients = res.systemRecipients || recipients;
+        STATE.systemMaintenance = res.systemMaintenance || maintenance;
+        closeModal('settingsModal');
+        renderDashboard();
+        showToast(res.message);
+      } catch (err) {
+        alert('儲存失敗：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '儲存設定';
+      }
+    }
+
+    function onTicketSystemChange() {
+      if (document.getElementById('f_ticket_id').value) return;
+      const sys = document.getElementById('f_system_name').value;
+      const map = STATE.systemRecipients || {};
+      document.getElementById('f_notify_email').value = map[sys] || STATE.userEmail || '';
     }
 
     function clickKpi(statusKey) {
@@ -598,7 +721,14 @@
       const pills = [`<span class="pill ${curSys === 'ALL' ? 'active' : ''}" onclick="setSystemFilter('ALL')">全部 (${d.total || 0})</span>`];
       STATE.systems.forEach(s => {
         const count = (d.bySystem && d.bySystem[s]) || 0;
-        pills.push(`<span class="pill ${curSys === s ? 'active' : ''}" onclick="setSystemFilter('${escapeHtml(s)}')">${escapeHtml(s)} (${count})</span>`);
+        const daysLeft = getMaintDaysLeft(s);
+        let expHtml = '';
+        if (daysLeft !== null && daysLeft < 0) {
+          expHtml = `<span class="exp-tag expired">已到期</span>`;
+        } else if (daysLeft !== null && daysLeft <= 30) {
+          expHtml = `<span class="exp-tag">剩${daysLeft}天</span>`;
+        }
+        pills.push(`<span class="pill ${curSys === s ? 'active' : ''}" onclick="setSystemFilter('${escapeHtml(s)}')">${escapeHtml(s)} (${count})${expHtml}</span>`);
       });
       pills.push(`<span class="pill add-btn" onclick="promptAddSystem()">＋ 新增系統</span>`);
       document.getElementById('systemPills').innerHTML = pills.join('');
@@ -611,6 +741,8 @@
       try {
         const res = await callApi('addSystemOption', { name: name.trim() });
         STATE.systems = res.systems;
+        if (res.systemRecipients) STATE.systemRecipients = res.systemRecipients;
+        if (res.systemMaintenance) STATE.systemMaintenance = res.systemMaintenance;
         populateSelects();
         renderDashboard();
         showToast(res.message);
@@ -673,9 +805,10 @@
     }
 
     function openTicketModal() {
+      const defaultSys = STATE.systems[0] || '證交所';
       document.getElementById('ticketModalTitle').textContent = '新增工單';
       document.getElementById('f_ticket_id').value = '';
-      document.getElementById('f_system_name').value = STATE.systems[0] || '證交所';
+      document.getElementById('f_system_name').value = defaultSys;
       document.getElementById('f_customer_name').value = '';
       document.getElementById('f_title').value = '';
       document.getElementById('f_priority').value = '中';
@@ -683,7 +816,7 @@
       document.getElementById('f_description').value = '';
       document.getElementById('f_handling_log').value = '';
       document.getElementById('f_due_time').value = '';
-      document.getElementById('f_notify_email').value = STATE.userEmail || '';
+      document.getElementById('f_notify_email').value = (STATE.systemRecipients && STATE.systemRecipients[defaultSys]) || STATE.userEmail || '';
       document.getElementById('f_attachment_url').value = '';
       document.getElementById('ticketModal').classList.add('open');
     }
