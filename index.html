@@ -25,7 +25,7 @@
       color: var(--text);
     }
     .hidden { display: none !important; }
-    .container { max-width: 1360px; margin: 0 auto; padding: 20px; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px; }
 
     /* Login */
     .login-wrap {
@@ -181,6 +181,7 @@
     .prio-中 { background: #fef3c7; color: #92400e; }
     .prio-低 { background: #e0f2fe; color: #075985; }
     .overdue-text { color: #dc2626; font-weight: 700; }
+    .sub-time { color: #64748b; font-size: 11.5px; margin-top: 2px; display: block; white-space: nowrap; }
 
     /* Modal */
     .modal-backdrop {
@@ -255,7 +256,7 @@
     <div id="systemPills" class="pills-bar"></div>
 
     <div class="filter-bar">
-      <input type="text" id="searchInput" placeholder="搜尋工單編號、主旨、客戶、說明..." />
+      <input type="text" id="searchInput" placeholder="搜尋工單編號、主旨、客戶、處理人員、說明..." />
       <select id="customerFilter"><option value="">所有客戶</option></select>
       <select id="statusFilter"><option value="">所有狀態</option></select>
       <select id="priorityFilter">
@@ -276,6 +277,7 @@
             <th>主旨</th>
             <th>優先級</th>
             <th>狀態</th>
+            <th>處理人員</th>
             <th>到期時間</th>
             <th>附件</th>
             <th>操作</th>
@@ -324,6 +326,14 @@
         <div>
           <label>狀態</label>
           <select id="t_status"></select>
+        </div>
+        <div>
+          <label>處理人員（Assignee）</label>
+          <input type="text" id="t_assignee" placeholder="輸入處理人員姓名" />
+        </div>
+        <div>
+          <label>指派時間（留空則異動人員時自動填入）</label>
+          <input type="datetime-local" id="t_assigned_at" />
         </div>
         <div class="form-full">
           <label>提醒 Email（支援全形／半形逗號或分號）</label>
@@ -582,7 +592,7 @@
         if (st && t.status !== st) return false;
         if (pr && t.priority !== pr) return false;
         if (kw) {
-          const hay = (t.ticket_id + ' ' + t.system_name + ' ' + t.customer_name + ' ' + t.title + ' ' + t.description + ' ' + t.handling_log).toLowerCase();
+          const hay = (t.ticket_id + ' ' + t.system_name + ' ' + t.customer_name + ' ' + t.title + ' ' + (t.assignee || '') + ' ' + t.description + ' ' + t.handling_log).toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
@@ -590,7 +600,7 @@
 
       const tbody = document.getElementById('ticketTbody');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:24px;">查無符合條件的工單</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:24px;">查無符合條件的工單</td></tr>';
         return;
       }
 
@@ -598,6 +608,9 @@
         const urls = String(t.attachment_url || '').split(/\r?\n/).map(u => u.trim()).filter(Boolean);
         const attachHtml = urls.map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener">附件${idx+1}</a>`).join('<br>');
         const overdue = isOverdue(t);
+        const assigneeHtml = t.assignee
+          ? `<strong>${esc(t.assignee)}</strong>${t.assigned_at ? `<span class="sub-time">${esc(t.assigned_at)}</span>` : ''}`
+          : '<span style="color:#94a3b8;">尚未指派</span>';
         return `<tr>
           <td style="white-space:nowrap;font-weight:600;">${esc(t.ticket_id)}</td>
           <td style="white-space:nowrap;">${esc(t.reported_at || '-')}</td>
@@ -605,6 +618,7 @@
           <td>${esc(t.title)}</td>
           <td><span class="badge prio-${esc(t.priority)}">${esc(t.priority)}</span></td>
           <td>${esc(t.status)}</td>
+          <td style="white-space:nowrap;">${assigneeHtml}</td>
           <td class="${overdue ? 'overdue-text' : ''}" style="white-space:nowrap;">${esc(t.due_time || '-')}${overdue ? '<br>⚠️ 已逾期' : ''}</td>
           <td>${attachHtml || '-'}</td>
           <td style="white-space:nowrap;">
@@ -637,6 +651,7 @@
       document.getElementById('ticketForm').reset();
       document.getElementById('t_id').value = '';
       document.getElementById('t_reported_at').value = getNowLocalInput();
+      document.getElementById('t_assigned_at').value = '';
       if (state.activeSystem) document.getElementById('t_system').value = state.activeSystem;
       openModal('ticketModal');
     }
@@ -652,6 +667,8 @@
       document.getElementById('t_title').value = t.title || '';
       document.getElementById('t_priority').value = t.priority || '中';
       document.getElementById('t_status').value = t.status || '';
+      document.getElementById('t_assignee').value = t.assignee || '';
+      document.getElementById('t_assigned_at').value = t.assigned_at ? t.assigned_at.replace(' ', 'T').slice(0, 16) : '';
       document.getElementById('t_due').value = t.due_time ? t.due_time.replace(' ', 'T').slice(0, 16) : '';
       document.getElementById('t_email').value = t.notify_email || '';
       document.getElementById('t_desc').value = t.description || '';
@@ -680,6 +697,7 @@
         `叫修時間：${t.reported_at || '-'}\n` +
         `系統名稱：${t.system_name}\n` +
         `客戶名稱：${t.customer_name || '-'}\n` +
+        `處理人員：${t.assignee || '尚未指派'}${t.assigned_at ? '（' + t.assigned_at + '）' : ''}\n` +
         `狀態：${t.status}\n` +
         `優先級：${t.priority}\n` +
         `到期時間：${t.due_time || '-'}\n\n` +
@@ -768,6 +786,8 @@
         title: document.getElementById('t_title').value,
         priority: document.getElementById('t_priority').value,
         status: document.getElementById('t_status').value,
+        assignee: document.getElementById('t_assignee').value,
+        assigned_at: document.getElementById('t_assigned_at').value.replace('T', ' '),
         due_time: document.getElementById('t_due').value.replace('T', ' '),
         notify_email: document.getElementById('t_email').value,
         description: document.getElementById('t_desc').value,
