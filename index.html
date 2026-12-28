@@ -446,9 +446,13 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, function (m) {
-        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
-      });
+      var amp = String.fromCharCode(38);
+      return String(s || '')
+        .replace(new RegExp(amp, 'g'), amp + 'amp;')
+        .replace(/</g, amp + 'lt;')
+        .replace(/>/g, amp + 'gt;')
+        .replace(/"/g, amp + 'quot;')
+        .replace(/'/g, amp + '#39;');
     }
 
     function getNowLocalInput() {
